@@ -63,7 +63,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9;gap:12px;align-items:center}
 #toast button{background:none;border:0;color:var(--saf);font-weight:800;cursor:pointer}
-.top{flex-wrap:wrap}.top select{width:auto;padding:6px 10px}
+.dl small{display:block;font-size:11px;color:var(--mute);line-height:1.2;margin:0 4px 2px}.top{flex-wrap:wrap}.top select{width:auto;padding:6px 10px}
 @media print{.noprint{display:none!important}body{background:#fff}}
 @media (max-width:420px){.big{font-size:34px}.row.t{grid-template-columns:1fr 1fr}.row.t>:first-child{grid-column:1/-1}}
 </style>
@@ -72,7 +72,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
 <div class="wrap">
  <div class="top">
   <h1>🌾 <span>دخل‌وخرج</span></h1><select id="lg" aria-label="Language"><option value="prs">دری</option><option value="fa">فارسی</option><option value="en">English</option></select>
-  <div class="mnav"><button class="ib" id="nx" aria-label="ماه بعد">›</button><b id="mt"></b><button class="ib" id="pv" aria-label="ماه قبل">‹</button></div>
+  <div class="mnav"><button class="ib" id="nx" dir="ltr" aria-label="ماه بعد">›</button><b id="mt"></b><button class="ib" id="pv" dir="ltr" aria-label="ماه قبل">‹</button></div>
  </div>
 
  <div class="hero">
@@ -93,7 +93,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
   <form id="fe" autocomplete="off">
    <div class="row f"><input id="en" list="dl" placeholder="نام کالا (مثلاً برنج)" required><datalist id="dl"></datalist></div>
    <div class="row"><select id="ec"></select><input id="ep" inputmode="numeric" placeholder="قیمت کل (تومان)" required></div>
-   <div class="row t"><input id="eq" inputmode="decimal" placeholder="مقدار (اختیاری)"><select id="eu"><option value="کیلو">کیلو</option><option value="عدد">عدد</option><option value="لیتر">لیتر</option><option value="بسته">بسته</option><option value="گرم">گرم</option><option value="بطری">بطری</option></select><input id="ed" type="number" min="1" max="31" aria-label="روز ماه" title="روز ماه"></div>
+   <div class="row t"><input id="eq" inputmode="decimal" placeholder="مقدار (اختیاری)"><select id="eu"><option value="کیلو">کیلو</option><option value="عدد">عدد</option><option value="لیتر">لیتر</option><option value="بسته">بسته</option><option value="گرم">گرم</option><option value="بطری">بطری</option></select><label class="dl"><small>روز ماه</small><input id="ed" type="number" min="1" max="31"></label></div>
    <button class="btn" id="eb">ثبت خرج</button><button type="button" class="btn s" id="ecx" hidden style="margin-top:8px">انصراف از ویرایش</button>
   </form>
  </div>
@@ -131,7 +131,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
   </div>
   <p style="color:var(--mute);font-size:13px;margin:10px 0 0">اطلاعات فقط روی همین دستگاه و مرورگر ذخیره می‌شود. برای جابه‌جایی یا اطمینان، گاهی نسخه پشتیبان بگیرید.</p>
  </div>
-<p style="text-align:center;color:var(--mute);font-size:12px">نسخه ۴ · v4</p>
+<p style="text-align:center;color:var(--mute);font-size:12px">نسخه ۵ · v5</p>
 </div>
 <div id="toast"></div>
 
@@ -144,13 +144,13 @@ const afg=()=>!(L=='fa'||(L=='en'&&/^IR/.test(S.cur||'')));
 const mn=()=>L=='en'?(afg()?ED:EI):(afg()?MD:MI);
 const nz=x=>x.replace(/\u200c/g,''),T={};
 `دخل‌وخرج|دخل‌وخرچ|Income & Expense
-باقی‌مانده معاش||Remaining balance
-معاش ماه||Monthly income
+باقی‌مانده معاش||Remaining balance|باقی‌مانده حقوق
+معاش ماه||Monthly income|حقوق ماه
 مصرف تاکنون|مصرف تا حال|Spent so far
 میانگین روزانه|اوسط روزانه|Daily average
 ثبت خرج|ثبت خرچ|Add expense
 نام کالا (مثلاً برنج)|نام جنس (مثلاً برنج)|Item name (e.g. rice)
-قیمت کل (تومان)|قیمت مجموعی (تومان)|Total price (تومان)
+قیمت کل (تومان)|قیمت (تومان)|Total price (تومان)
 مقدار (اختیاری)||Quantity (optional)
 روز ماه||Day of month
 کیلو||kg
@@ -159,11 +159,11 @@ const nz=x=>x.replace(/\u200c/g,''),T={};
 بسته||pack
 گرم||gram
 بطری|بوتل|bottle
-معاش و درآمد این ماه||Salary & income this month
-عنوان (مثلاً معاش)||Title (e.g. Salary)
+معاش و درآمد این ماه||Salary & income this month|حقوق و درآمد این ماه
+عنوان (مثلاً معاش)||Title (e.g. Salary)|عنوان (مثلاً حقوق)
 مبلغ (تومان)||Amount (تومان)
-معاش||Salary
-ثبت معاش||Add income
+معاش||Salary|حقوق
+ثبت معاش||Add income|ثبت حقوق
 مصرف به تفکیک دسته|مصرف به اساس دسته|Spending by category
 مقایسه ۶ ماه اخیر||Last 6 months
 پرخرج‌ترین کالاهای این ماه|پرخرچ‌ترین اجناس این ماه|Top items this month
@@ -202,7 +202,7 @@ const nz=x=>x.replace(/\u200c/g,''),T={};
 قیمت را وارد کنید||Enter the price
 ثبت شد ✓||Saved ✓
 مبلغ را وارد کنید||Enter the amount
-معاش ثبت شد ✓||Income saved ✓
+معاش ثبت شد ✓||Income saved ✓|حقوق ثبت شد ✓
 خرج حذف شد|خرچ حذف شد|Expense deleted
 درآمد حذف شد||Income deleted
 فایل پشتیبان معتبر نیست||Invalid backup file
@@ -238,13 +238,13 @@ const nz=x=>x.replace(/\u200c/g,''),T={};
 چای||Tea
 شکر||Sugar
 پودر ماشین|صابون|Detergent
-برای شروع، معاش این ماه را ثبت کنید.||To start, add this month's salary.
+برای شروع، معاش این ماه را ثبت کنید.||To start, add this month's salary.|برای شروع، حقوق این ماه را ثبت کنید.
 هنوز خرجی ثبت نشده. اولین خرید را وارد کنید.|هنوز خرچی ثبت نشده. اولین خریداری را وارد کنید.|No expenses yet. Add your first purchase.
-⚠️ {0} تومان بیشتر از معاش خرج شده است.|⚠️ {0} تومان بیشتر از معاش خرچ شده است.|⚠️ You have spent {0} تومان more than your income.
-با این روند تا آخر ماه حدود {0} تومان خرج می‌شود؛ یعنی {1} بیش از معاش. بودجه روزانه امن: {2} تومان.|با این روند تا آخر ماه حدود {0} تومان خرچ می‌شود؛ یعنی {1} بیشتر از معاش. بودجه روزانه امن: {2} تومان.|At this pace you will spend about {0} تومان by month end, {1} over your income. Safe daily budget: {2} تومان.
+⚠️ {0} تومان بیشتر از معاش خرج شده است.|⚠️ {0} تومان بیشتر از معاش خرچ شده است.|⚠️ You have spent {0} تومان more than your income.|⚠️ {0} تومان بیشتر از حقوق خرج شده است.
+با این روند تا آخر ماه حدود {0} تومان خرج می‌شود؛ یعنی {1} بیش از معاش. بودجه روزانه امن: {2} تومان.|با این روند تا آخر ماه حدود {0} تومان خرچ می‌شود؛ یعنی {1} بیشتر از معاش. بودجه روزانه امن: {2} تومان.|At this pace you will spend about {0} تومان by month end, {1} over your income. Safe daily budget: {2} تومان.|با این روند تا آخر ماه حدود {0} تومان خرج می‌شود؛ یعنی {1} بیش از حقوق. بودجه روزانه امن: {2} تومان.
 با این روند تا آخر ماه حدود {0} تومان مصرف می‌شود و {1} تومان می‌ماند. ✅|با این روند تا آخر ماه حدود {0} تومان مصرف می‌شود و {1} تومان باقی می‌ماند. ✅|At this pace you will spend about {0} تومان by month end and keep {1} تومان. ✅
-این ماه {0}٪ از معاش مصرف شده است.||{0}% of this month's income is spent.`.split('\n').forEach(l=>{const[a,b,c]=l.split('|');T[nz(a)]=[b||a,c||a]});
-const t=(x,...a)=>{const v=L=='fa'?x:(T[nz(x)]||[x,x])[L=='prs'?0:1];return v.replace(/تومان/g,cn()).replace(/\{(\d)\}/g,(m,i)=>a[i])};
+این ماه {0}٪ از معاش مصرف شده است.||{0}% of this month's income is spent.|این ماه {0}٪ از حقوق مصرف شده است.`.split('\n').forEach(l=>{const[a,b,c,d]=l.split('|');T[nz(a)]=[b||a,c||a,d||a]});
+const t=(x,...a)=>{const v=(T[nz(x)]||[x,x,x])[L=='prs'?0:L=='en'?1:2];return v.replace(/تومان/g,cn()).replace(/\{(\d)\}/g,(m,i)=>a[i])};
 const CATS=[['grain','غلات و نان','🌾'],['oil','روغن و چربی','🫒'],['dairy','لبنیات و تخم‌مرغ','🥛'],['meat','پروتئین','🍗'],['veg','میوه و سبزی','🥬'],['dry','حبوبات و خشکبار','🫘'],['bev','چای، شکر و نوشیدنی','🍵'],['clean','شوینده و بهداشتی','🧼'],['other','سایر','🛒']];
 const QUICK=[['آرد','grain'],['برنج','grain'],['نان','grain'],['روغن','oil'],['شیر','dairy'],['تخم‌مرغ','dairy'],['مرغ','meat'],['گوشت','meat'],['سیب‌زمینی','veg'],['عدس','dry'],['چای','bev'],['شکر','bev'],['پودر ماشین','clean']];
 const fa=n=>Math.round(n).toLocaleString(L=='en'?'en-US':'fa-IR');
@@ -267,7 +267,7 @@ const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const allC=()=>CATS.map(c=>[c[0],t(c[1]),c[2]]).concat((S.cats||[]).map(c=>[c[0],esc(c[1]),esc(c[2])]));
 const cinfo=id=>allC().find(c=>c[0]==id)||allC()[8];
 
-function toast(msg,undo){const t=$('toast');t.innerHTML=esc(msg)+(undo?' <button id="un">'+t('بازگرداندن')+'</button>':'');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000);if(undo)$('un').onclick=()=>{undo();t.style.display='none'}}
+function toast(msg,undo){const el=$('toast');el.innerHTML=esc(msg)+(undo?' <button id="un">'+t('بازگرداندن')+'</button>':'');el.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>el.style.display='none',5000);if(undo)$('un').onclick=()=>{undo();el.style.display='none'}}
 
 function render(){
  const M=get(),inc=sum(M.inc,x=>x.amount),spent=sum(M.exp,x=>x.price),rem=inc-spent;
@@ -287,7 +287,7 @@ function render(){
  else tip=t('این ماه {0}٪ از معاش مصرف شده است.',fa(spent/inc*100));
  $('tip').textContent=tip;
  // income
- $('inc').innerHTML=M.inc.map(x=>`<span>${esc(x.carry?t('مانده ماه قبل'):x.title)}: ${fa(x.amount)} <button class="x" data-di="${x.id}" aria-label="حذف">×</button></span>`).join('');
+ $('inc').innerHTML=M.inc.map(x=>`<span>${esc(x.carry?t('مانده ماه قبل'):/^(معاش|حقوق|Salary)$/.test(x.title)?t('معاش'):x.title)}: ${fa(x.amount)} <button class="x" data-di="${x.id}" aria-label="حذف">×</button></span>`).join('');
  const pm=get(prevOf(cur)),pr=sum(pm.inc,x=>x.amount)-sum(pm.exp,x=>x.price);
  $('carry').innerHTML=(pm.inc.length&&pr>0&&!M.inc.some(x=>x.carry))?`<button class="btn s" id="cb">${t('انتقال مانده ماه قبل ({0} تومان)',fa(pr))}</button>`:'';
  if($('cb'))$('cb').onclick=()=>{mk().inc.push({id:uid(),title:'مانده ماه قبل',amount:pr,carry:1});save();render()};
@@ -302,7 +302,7 @@ function render(){
  L.forEach(e=>{if(e.day!==ld){ld=e.day;h+=`<div class="day">${fa(e.day)} ${mn()[cur.m-1]} · ${t('جمع روز')}: ${fa(sum(M.exp.filter(z=>z.day==e.day),z=>z.price))}</div>`}
   const c=cinfo(e.cat);h+=`<div class="it"><span class="em">${c[2]}</span><div class="nm" data-ed="${e.id}" style="cursor:pointer">${esc(e.name)}<small>${e.qty?fa(e.qty)+' '+esc(t(e.unit))+' · ':''}${c[1]}${e.qty?' · '+fa(e.price/e.qty)+' '+t('به ازای هر')+' '+esc(t(e.unit)):''}</small></div><span class="pr">${fa(e.price)}</span><button class="x noprint" data-de="${e.id}" aria-label="حذف">🗑</button></div>`});
  $('list').innerHTML=h||'<div class="empty">'+t(q?'موردی پیدا نشد':'هنوز خرجی ثبت نشده')+'</div>';
- $('ed').value=isNow()?now.d:1;extra();
+ if(!editId)$('ed').value=isNow()?now.d:1;extra();
  const names=[...new Set(Object.values(S.months).flatMap(m=>m.exp.map(e=>e.name)))];
  $('dl').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
 }
@@ -344,8 +344,8 @@ function extra(){
  QUICK.forEach(c=>{const n=t(c[0]);if(tp.length<14&&!f[n])tp.push([n,c[1]])});
  $('chips').innerHTML=tp.map(c=>`<button type="button" class="chip" data-n="${esc(c[0])}" data-c="${c[1]}">${esc(c[0])}</button>`).join('');
  const a={};get().exp.forEach(e=>{const r=a[e.name]||(a[e.name]={p:0,n:0,q:0,u:e.unit});r.p+=e.price;r.n++;r.q+=e.qty});
- const t=Object.entries(a).sort((x,y)=>y[1].p-x[1].p).slice(0,10);
- $('top').innerHTML=t.length?t.map(([n,r])=>`<div class="it"><div class="nm">${esc(n)}<small>${fa(r.n)} ${t('بار خرید')}${r.q?' · '+fa(r.q)+' '+esc(t(r.u))+' · '+t('میانگین')+' '+fa(r.p/r.q)+' '+t('هر')+' '+esc(t(r.u)):''}</small></div><span class="pr">${fa(r.p)}</span></div>`).join(''):'<div class="empty">'+t('هنوز داده‌ای نیست')+'</div>';
+ const tl=Object.entries(a).sort((x,y)=>y[1].p-x[1].p).slice(0,10);
+ $('top').innerHTML=tl.length?tl.map(([n,r])=>`<div class="it"><div class="nm">${esc(n)}<small>${fa(r.n)} ${t('بار خرید')}${r.q?' · '+fa(r.q)+' '+esc(t(r.u))+' · '+t('میانگین')+' '+fa(r.p/r.q)+' '+t('هر')+' '+esc(t(r.u)):''}</small></div><span class="pr">${fa(r.p)}</span></div>`).join(''):'<div class="empty">'+t('هنوز داده‌ای نیست')+'</div>';
  let c=cur;const rows=[];for(let i=0;i<6;i++){const m=get(c);rows.push([c.m,sum(m.inc,x=>x.amount),sum(m.exp,x=>x.price)]);c=prevOf(c)}
  const mx=Math.max(1,...rows.map(r=>Math.max(r[1],r[2])));
  $('hist').innerHTML=rows.reverse().map(r=>`<div class="cat"><span>${mn()[r[0]-1]}</span><div class="tr"><i style="width:${r[2]/mx*100}%;background:${r[2]>r[1]?'var(--red)':'var(--g2)'}"></i></div><span>${fa(r[2])} ${t('از')} ${fa(r[1])}</span></div>`).join('');
