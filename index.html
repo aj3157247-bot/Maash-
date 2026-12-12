@@ -63,6 +63,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9;gap:12px;align-items:center}
 #toast button{background:none;border:0;color:var(--saf);font-weight:800;cursor:pointer}
+.top{flex-wrap:wrap}.top select{width:auto;padding:6px 10px}
 @media print{.noprint{display:none!important}body{background:#fff}}
 @media (max-width:420px){.big{font-size:34px}.row.t{grid-template-columns:1fr 1fr}.row.t>:first-child{grid-column:1/-1}}
 </style>
@@ -70,7 +71,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
 <body>
 <div class="wrap">
  <div class="top">
-  <h1>🌾 دخل‌وخرج</h1>
+  <h1>🌾 <span>دخل‌وخرج</span></h1><select id="lg" aria-label="Language"><option value="prs">دری</option><option value="fa">فارسی</option><option value="en">English</option></select>
   <div class="mnav"><button class="ib" id="nx" aria-label="ماه بعد">›</button><b id="mt"></b><button class="ib" id="pv" aria-label="ماه قبل">‹</button></div>
  </div>
 
@@ -92,7 +93,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
   <form id="fe" autocomplete="off">
    <div class="row f"><input id="en" list="dl" placeholder="نام کالا (مثلاً برنج)" required><datalist id="dl"></datalist></div>
    <div class="row"><select id="ec"></select><input id="ep" inputmode="numeric" placeholder="قیمت کل (تومان)" required></div>
-   <div class="row t"><input id="eq" inputmode="decimal" placeholder="مقدار (اختیاری)"><select id="eu"><option>کیلو</option><option>عدد</option><option>لیتر</option><option>بسته</option><option>گرم</option><option>بطری</option></select><input id="ed" type="number" min="1" max="31" aria-label="روز ماه" title="روز ماه"></div>
+   <div class="row t"><input id="eq" inputmode="decimal" placeholder="مقدار (اختیاری)"><select id="eu"><option value="کیلو">کیلو</option><option value="عدد">عدد</option><option value="لیتر">لیتر</option><option value="بسته">بسته</option><option value="گرم">گرم</option><option value="بطری">بطری</option></select><input id="ed" type="number" min="1" max="31" aria-label="روز ماه" title="روز ماه"></div>
    <button class="btn" id="eb">ثبت خرج</button><button type="button" class="btn s" id="ecx" hidden style="margin-top:8px">انصراف از ویرایش</button>
   </form>
  </div>
@@ -119,6 +120,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
 
  <div class="card noprint">
   <h2>ابزارها</h2>
+  <div class="row f"><select id="cu" aria-label="واحد پول"></select></div>
   <div class="tools">
    <button class="btn s" id="ex">دریافت نسخه پشتیبان</button>
    <button class="btn s" id="im">بازیابی پشتیبان</button>
@@ -133,10 +135,118 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
 <div id="toast"></div>
 
 <script>
-const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const MI=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],MD=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'],EI='Farvardin Ordibehesht Khordad Tir Mordad Shahrivar Mehr Aban Azar Dey Bahman Esfand'.split(' '),ED='Hamal Sawr Jawza Saratan Asad Sunbula Mizan Aqrab Qaws Jadi Dalw Hut'.split(' ');
+let L='prs';
+const CUR={AFN:['افغانی','افغانی','AFN'],IRT:['تومان','تومان','Toman'],IRR:['ریال','ریال','Rial'],USD:['دالر','دلار','USD']};
+const li=()=>L=='prs'?0:L=='fa'?1:2,cn=()=>CUR[S.cur||'AFN'][li()];
+const afg=()=>!(L=='fa'||(L=='en'&&/^IR/.test(S.cur||'')));
+const mn=()=>L=='en'?(afg()?ED:EI):(afg()?MD:MI);
+const nz=x=>x.replace(/\u200c/g,''),T={};
+`دخل‌وخرج|دخل‌وخرچ|Income & Expense
+باقی‌مانده معاش||Remaining balance
+معاش ماه||Monthly income
+مصرف تاکنون|مصرف تا حال|Spent so far
+میانگین روزانه|اوسط روزانه|Daily average
+ثبت خرج|ثبت خرچ|Add expense
+نام کالا (مثلاً برنج)|نام جنس (مثلاً برنج)|Item name (e.g. rice)
+قیمت کل (تومان)|قیمت مجموعی (تومان)|Total price (تومان)
+مقدار (اختیاری)||Quantity (optional)
+روز ماه||Day of month
+کیلو||kg
+عدد|دانه|piece
+لیتر||liter
+بسته||pack
+گرم||gram
+بطری|بوتل|bottle
+معاش و درآمد این ماه||Salary & income this month
+عنوان (مثلاً معاش)||Title (e.g. Salary)
+مبلغ (تومان)||Amount (تومان)
+معاش||Salary
+ثبت معاش||Add income
+مصرف به تفکیک دسته|مصرف به اساس دسته|Spending by category
+مقایسه ۶ ماه اخیر||Last 6 months
+پرخرج‌ترین کالاهای این ماه|پرخرچ‌ترین اجناس این ماه|Top items this month
+فهرست خرج‌ها|فهرست خرچ‌ها|Expenses
+(برای ویرایش روی نام بزنید)|(برای ویرایش روی نام لمس کنید)|(tap a name to edit)
+جستجو در خرج‌ها…|جستجو در خرچ‌ها…|Search expenses…
+ابزارها||Tools
+دریافت نسخه پشتیبان|گرفتن نسخه پشتیبان|Download backup
+بازیابی پشتیبان||Restore backup
+چاپ گزارش ماه||Print monthly report
+خروجی اکسل (CSV)||Export to Excel (CSV)
+نصب اپ روی گوشی|نصب اپ روی موبایل|Install app
+انصراف از ویرایش||Cancel edit
+واحد پول||Currency
+اطلاعات فقط روی همین دستگاه و مرورگر ذخیره می‌شود. برای جابه‌جایی یا اطمینان، گاهی نسخه پشتیبان بگیرید.|معلومات فقط روی همین دستگاه و مرورگر ذخیره می‌شود. برای انتقال یا اطمینان، گاهی نسخه پشتیبان بگیرید.|Data is stored only on this device and browser. Take a backup now and then.
+ماه قبل||Previous month
+ماه بعد||Next month
+ذخیره تغییرات||Save changes
+بازگرداندن|برگردانیدن|Undo
+دسته جدید…||New category…
+نام دسته جدید؟||New category name?
+یک ایموجی برای دسته (اختیاری)||An emoji for it (optional)
+مانده ماه قبل||Carried over
+انتقال مانده ماه قبل ({0} تومان)||Carry over last month's balance ({0} تومان)
+هنوز داده‌ای نیست||No data yet
+جمع روز|مجموع روز|Day total
+به ازای هر||per
+موردی پیدا نشد||Nothing found
+هنوز خرجی ثبت نشده|هنوز خرچی ثبت نشده|No expenses yet
+بار خرید||purchases
+میانگین|اوسط|average
+هر||per
+از||of
+قیمت قبلی: {0} تومان||Last price: {0} تومان
+ذخیره‌سازی در این مرورگر ممکن نیست||Storage is not available in this browser
+قیمت را وارد کنید||Enter the price
+ثبت شد ✓||Saved ✓
+مبلغ را وارد کنید||Enter the amount
+معاش ثبت شد ✓||Income saved ✓
+خرج حذف شد|خرچ حذف شد|Expense deleted
+درآمد حذف شد||Income deleted
+فایل پشتیبان معتبر نیست||Invalid backup file
+بازیابی شد ✓||Restored ✓
+اطلاعات فعلی با پشتیبان جایگزین شود؟||Replace current data with the backup?
+سال||Year
+ماه||Month
+روز||Day
+کالا|جنس|Item
+دسته||Category
+مقدار||Quantity
+واحد||Unit
+قیمت||Price
+غلات و نان|غله و نان|Grains & bread
+روغن و چربی||Oils & fats
+لبنیات و تخم‌مرغ|لبنیات و تخم|Dairy & eggs
+پروتئین||Protein
+میوه و سبزی||Fruit & vegetables
+حبوبات و خشکبار||Pulses & dry goods
+چای، شکر و نوشیدنی|چای، قند و نوشیدنی|Tea, sugar & drinks
+شوینده و بهداشتی|مواد شوینده و صحی|Cleaning & hygiene
+سایر||Other
+آرد||Flour
+برنج||Rice
+نان||Bread
+روغن||Oil
+شیر||Milk
+تخم‌مرغ|تخم|Eggs
+مرغ||Chicken
+گوشت||Meat
+سیب‌زمینی|کچالو|Potatoes
+عدس|ماش|Lentils
+چای||Tea
+شکر||Sugar
+پودر ماشین|صابون|Detergent
+برای شروع، معاش این ماه را ثبت کنید.||To start, add this month's salary.
+هنوز خرجی ثبت نشده. اولین خرید را وارد کنید.|هنوز خرچی ثبت نشده. اولین خریداری را وارد کنید.|No expenses yet. Add your first purchase.
+⚠️ {0} تومان بیشتر از معاش خرج شده است.|⚠️ {0} تومان بیشتر از معاش خرچ شده است.|⚠️ You have spent {0} تومان more than your income.
+با این روند تا آخر ماه حدود {0} تومان خرج می‌شود؛ یعنی {1} بیش از معاش. بودجه روزانه امن: {2} تومان.|با این روند تا آخر ماه حدود {0} تومان خرچ می‌شود؛ یعنی {1} بیشتر از معاش. بودجه روزانه امن: {2} تومان.|At this pace you will spend about {0} تومان by month end, {1} over your income. Safe daily budget: {2} تومان.
+با این روند تا آخر ماه حدود {0} تومان مصرف می‌شود و {1} تومان می‌ماند. ✅|با این روند تا آخر ماه حدود {0} تومان مصرف می‌شود و {1} تومان باقی می‌ماند. ✅|At this pace you will spend about {0} تومان by month end and keep {1} تومان. ✅
+این ماه {0}٪ از معاش مصرف شده است.||{0}% of this month's income is spent.`.split('\n').forEach(l=>{const[a,b,c]=l.split('|');T[nz(a)]=[b||a,c||a]});
+const t=(x,...a)=>{const v=L=='fa'?x:(T[nz(x)]||[x,x])[L=='prs'?0:1];return v.replace(/تومان/g,cn()).replace(/\{(\d)\}/g,(m,i)=>a[i])};
 const CATS=[['grain','غلات و نان','🌾'],['oil','روغن و چربی','🫒'],['dairy','لبنیات و تخم‌مرغ','🥛'],['meat','پروتئین','🍗'],['veg','میوه و سبزی','🥬'],['dry','حبوبات و خشکبار','🫘'],['bev','چای، شکر و نوشیدنی','🍵'],['clean','شوینده و بهداشتی','🧼'],['other','سایر','🛒']];
 const QUICK=[['آرد','grain'],['برنج','grain'],['نان','grain'],['روغن','oil'],['شیر','dairy'],['تخم‌مرغ','dairy'],['مرغ','meat'],['گوشت','meat'],['سیب‌زمینی','veg'],['عدس','dry'],['چای','bev'],['شکر','bev'],['پودر ماشین','clean']];
-const fa=n=>Math.round(n).toLocaleString('fa-IR');
+const fa=n=>Math.round(n).toLocaleString(L=='en'?'en-US':'fa-IR');
 const D='۰۱۲۳۴۵۶۷۸۹',A='٠١٢٣٤٥٦٧٨٩';
 const num=s=>+String(s).replace(/[۰-۹]/g,d=>D.indexOf(d)).replace(/[٠-٩]/g,d=>A.indexOf(d)).replace(/[^\d.]/g,'')||0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,7 +255,7 @@ const now=(()=>{const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:
 const mlen=m=>m<=6?31:m<=11?30:29;
 let S={months:{}},cur={y:now.y,m:now.m},last=null,tt;
 try{S=JSON.parse(localStorage.getItem('maash-v1'))||S}catch(e){}
-const save=()=>{try{localStorage.setItem('maash-v1',JSON.stringify(S))}catch(e){toast('ذخیره‌سازی در این مرورگر ممکن نیست')}};
+const save=()=>{try{localStorage.setItem('maash-v1',JSON.stringify(S))}catch(e){toast(t('ذخیره‌سازی در این مرورگر ممکن نیست'))}};
 const key=(c=cur)=>c.y+'-'+c.m;
 const get=(c=cur)=>S.months[key(c)]||{inc:[],exp:[]};
 const mk=()=>S.months[key()]||(S.months[key()]={inc:[],exp:[]});
@@ -153,44 +263,44 @@ const prevOf=c=>c.m==1?{y:c.y-1,m:12}:{y:c.y,m:c.m-1};
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const isNow=()=>cur.y==now.y&&cur.m==now.m;
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
-const allC=()=>CATS.concat((S.cats||[]).map(c=>[c[0],esc(c[1]),esc(c[2])]));
-const cinfo=id=>allC().find(c=>c[0]==id)||CATS[8];
+const allC=()=>CATS.map(c=>[c[0],t(c[1]),c[2]]).concat((S.cats||[]).map(c=>[c[0],esc(c[1]),esc(c[2])]));
+const cinfo=id=>allC().find(c=>c[0]==id)||allC()[8];
 
-function toast(msg,undo){const t=$('toast');t.innerHTML=esc(msg)+(undo?' <button id="un">بازگرداندن</button>':'');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000);if(undo)$('un').onclick=()=>{undo();t.style.display='none'}}
+function toast(msg,undo){const t=$('toast');t.innerHTML=esc(msg)+(undo?' <button id="un">'+t('بازگرداندن')+'</button>':'');t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000);if(undo)$('un').onclick=()=>{undo();t.style.display='none'}}
 
 function render(){
  const M=get(),inc=sum(M.inc,x=>x.amount),spent=sum(M.exp,x=>x.price),rem=inc-spent;
- $('mt').textContent=MN[cur.m-1]+' '+fa(cur.y).replace(/٬/g,'');
- $('rem').textContent=fa(rem)+' تومان';$('rem').className='big'+(rem<0?' neg':'');
+ $('mt').textContent=mn()[cur.m-1]+' '+fa(cur.y).replace(/[٬,]/g,'');
+ $('rem').textContent=t('{0} تومان',fa(rem));$('rem').className='big'+(rem<0?' neg':'');
  const pct=inc>0?Math.min(100,spent/inc*100):(spent>0?100:0);
  const pb=$('pb');pb.style.width=pct+'%';pb.className=pct>=100?'d':pct>=75?'w':'';
  $('si').textContent=fa(inc);$('ss').textContent=fa(spent);
  const days=isNow()?now.d:(cur.y<now.y||(cur.y==now.y&&cur.m<now.m)?mlen(cur.m):1);
  const avg=spent/Math.max(1,days);$('sd').textContent=fa(avg);
  let tip='';
- if(!M.inc.length)tip='برای شروع، معاش این ماه را ثبت کنید.';
- else if(!M.exp.length)tip='هنوز خرجی ثبت نشده. اولین خرید را وارد کنید.';
- else if(rem<0)tip='⚠️ '+fa(-rem)+' تومان بیشتر از معاش خرج شده است.';
- else if(isNow()&&avg>0){const left=mlen(cur.m)-now.d,proj=avg*mlen(cur.m),can=rem/avg;
-  tip=proj>inc?'با این روند تا آخر ماه حدود '+fa(proj)+' تومان خرج می‌شود؛ یعنی '+fa(proj-inc)+' بیش از معاش. بودجه روزانه امن: '+fa(rem/Math.max(1,left))+' تومان.':'با این روند تا آخر ماه حدود '+fa(proj)+' تومان مصرف می‌شود و '+fa(inc-proj)+' تومان می‌ماند. ✅'}
- else tip='این ماه '+fa(spent/inc*100)+'٪ از معاش مصرف شده است.';
+ if(!M.inc.length)tip=t('برای شروع، معاش این ماه را ثبت کنید.');
+ else if(!M.exp.length)tip=t('هنوز خرجی ثبت نشده. اولین خرید را وارد کنید.');
+ else if(rem<0)tip=t('⚠️ {0} تومان بیشتر از معاش خرج شده است.',fa(-rem));
+ else if(isNow()&&avg>0){const left=mlen(cur.m)-now.d,proj=avg*mlen(cur.m);
+  tip=proj>inc?t('با این روند تا آخر ماه حدود {0} تومان خرج می‌شود؛ یعنی {1} بیش از معاش. بودجه روزانه امن: {2} تومان.',fa(proj),fa(proj-inc),fa(rem/Math.max(1,left))):t('با این روند تا آخر ماه حدود {0} تومان مصرف می‌شود و {1} تومان می‌ماند. ✅',fa(proj),fa(inc-proj))}
+ else tip=t('این ماه {0}٪ از معاش مصرف شده است.',fa(spent/inc*100));
  $('tip').textContent=tip;
  // income
- $('inc').innerHTML=M.inc.map(x=>`<span>${esc(x.title)}: ${fa(x.amount)} <button class="x" data-di="${x.id}" aria-label="حذف">×</button></span>`).join('');
+ $('inc').innerHTML=M.inc.map(x=>`<span>${esc(x.carry?t('مانده ماه قبل'):x.title)}: ${fa(x.amount)} <button class="x" data-di="${x.id}" aria-label="حذف">×</button></span>`).join('');
  const pm=get(prevOf(cur)),pr=sum(pm.inc,x=>x.amount)-sum(pm.exp,x=>x.price);
- $('carry').innerHTML=(pm.inc.length&&pr>0&&!M.inc.some(x=>x.carry))?`<button class="btn s" id="cb">انتقال مانده ماه قبل (${fa(pr)} تومان)</button>`:'';
+ $('carry').innerHTML=(pm.inc.length&&pr>0&&!M.inc.some(x=>x.carry))?`<button class="btn s" id="cb">${t('انتقال مانده ماه قبل ({0} تومان)',fa(pr))}</button>`:'';
  if($('cb'))$('cb').onclick=()=>{mk().inc.push({id:uid(),title:'مانده ماه قبل',amount:pr,carry:1});save();render()};
  // categories
  const by={};M.exp.forEach(e=>by[e.cat]=(by[e.cat]||0)+e.price);
  const rows=allC().filter(c=>by[c[0]]).sort((a,b)=>by[b[0]]-by[a[0]]);
- $('cats').innerHTML=rows.length?rows.map(c=>`<div class="cat"><span>${c[2]} ${c[1]}</span><div class="tr"><i style="width:${by[c[0]]/spent*100}%"></i></div><span>${fa(by[c[0]])}</span></div>`).join(''):'<div class="empty">هنوز داده‌ای نیست</div>';
+ $('cats').innerHTML=rows.length?rows.map(c=>`<div class="cat"><span>${c[2]} ${c[1]}</span><div class="tr"><i style="width:${by[c[0]]/spent*100}%"></i></div><span>${fa(by[c[0]])}</span></div>`).join(''):'<div class="empty">'+t('هنوز داده‌ای نیست')+'</div>';
  // list
  const q=$('q').value.trim();
  const L=M.exp.filter(e=>!q||e.name.includes(q)).sort((a,b)=>b.day-a.day||b.id-a.id);
  let h='',ld=null;
- L.forEach(e=>{if(e.day!==ld){ld=e.day;h+=`<div class="day">${fa(e.day)} ${MN[cur.m-1]} · جمع روز: ${fa(sum(M.exp.filter(z=>z.day==e.day),z=>z.price))}</div>`}
-  const c=cinfo(e.cat);h+=`<div class="it"><span class="em">${c[2]}</span><div class="nm" data-ed="${e.id}" style="cursor:pointer">${esc(e.name)}<small>${e.qty?fa(e.qty)+' '+esc(e.unit)+' · ':''}${c[1]}${e.qty?' · '+fa(e.price/e.qty)+' به ازای هر '+esc(e.unit):''}</small></div><span class="pr">${fa(e.price)}</span><button class="x noprint" data-de="${e.id}" aria-label="حذف">🗑</button></div>`});
- $('list').innerHTML=h||'<div class="empty">'+(q?'موردی پیدا نشد':'هنوز خرجی ثبت نشده')+'</div>';
+ L.forEach(e=>{if(e.day!==ld){ld=e.day;h+=`<div class="day">${fa(e.day)} ${mn()[cur.m-1]} · ${t('جمع روز')}: ${fa(sum(M.exp.filter(z=>z.day==e.day),z=>z.price))}</div>`}
+  const c=cinfo(e.cat);h+=`<div class="it"><span class="em">${c[2]}</span><div class="nm" data-ed="${e.id}" style="cursor:pointer">${esc(e.name)}<small>${e.qty?fa(e.qty)+' '+esc(t(e.unit))+' · ':''}${c[1]}${e.qty?' · '+fa(e.price/e.qty)+' '+t('به ازای هر')+' '+esc(t(e.unit)):''}</small></div><span class="pr">${fa(e.price)}</span><button class="x noprint" data-de="${e.id}" aria-label="حذف">🗑</button></div>`});
+ $('list').innerHTML=h||'<div class="empty">'+t(q?'موردی پیدا نشد':'هنوز خرجی ثبت نشده')+'</div>';
  $('ed').value=isNow()?now.d:1;extra();
  const names=[...new Set(Object.values(S.months).flatMap(m=>m.exp.map(e=>e.name)))];
  $('dl').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
@@ -199,22 +309,22 @@ function render(){
 
 
 function lastOf(name){let r=null;Object.values(S.months).forEach(m=>m.exp.forEach(e=>{if(e.name==name&&(!r||e.id>r.id))r=e}));return r}
-function pick(name,cat){$('en').value=name;const l=lastOf(name);$('ec').value=l?l.cat:(cat||$('ec').value);$('ep').placeholder=l?'قیمت قبلی: '+fa(l.price)+' تومان':'قیمت کل (تومان)';if(l&&l.unit)$('eu').value=l.unit;$('ep').focus()}
+function pick(name,cat){$('en').value=name;const l=lastOf(name);$('ec').value=l?l.cat:(cat||$('ec').value);$('ep').placeholder=l?t('قیمت قبلی: {0} تومان',fa(l.price)):t('قیمت کل (تومان)');if(l&&l.unit)$('eu').value=l.unit;$('ep').focus()}
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)pick(b.dataset.n,b.dataset.c)};
 $('en').onchange=()=>{const l=lastOf($('en').value.trim());if(l)pick(l.name)};
 ['ep','ia'].forEach(id=>$(id).oninput=e=>{const n=num(e.target.value);e.target.value=n?fa(n):''});
 
-$('fe').onsubmit=e=>{e.preventDefault();const price=num($('ep').value);if(!price)return toast('قیمت را وارد کنید');
+$('fe').onsubmit=e=>{e.preventDefault();const price=num($('ep').value);if(!price)return toast(t('قیمت را وارد کنید'));
  const o={name:$('en').value.trim(),cat:$('ec').value,qty:num($('eq').value),unit:$('eu').value,price,day:Math.min(31,Math.max(1,num($('ed').value)||1))};
  if(editId)Object.assign(mk().exp.find(x=>x.id==editId),o);else mk().exp.push({id:uid(),...o});
- save();$('fe').reset();endEdit();$('ep').placeholder='قیمت کل (تومان)';render();toast('ثبت شد ✓')};
-$('fi').onsubmit=e=>{e.preventDefault();const a=num($('ia').value);if(!a)return toast('مبلغ را وارد کنید');
- mk().inc.push({id:uid(),title:$('it').value.trim()||'درآمد',amount:a});save();$('ia').value='';render();toast('معاش ثبت شد ✓')};
+ save();$('fe').reset();endEdit();$('ep').placeholder=t('قیمت کل (تومان)');render();toast(t('ثبت شد ✓'))};
+$('fi').onsubmit=e=>{e.preventDefault();const a=num($('ia').value);if(!a)return toast(t('مبلغ را وارد کنید'));
+ mk().inc.push({id:uid(),title:$('it').value.trim()||'درآمد',amount:a});save();$('ia').value='';render();toast(t('معاش ثبت شد ✓'))};
 
 document.body.addEventListener('click',e=>{
  const de=e.target.closest('[data-de]'),di=e.target.closest('[data-di]');
- if(de){const M=mk(),i=M.exp.findIndex(x=>x.id==de.dataset.de),it=M.exp.splice(i,1)[0];save();render();toast('خرج حذف شد',()=>{M.exp.push(it);save();render()})}
- if(di){const M=mk(),i=M.inc.findIndex(x=>x.id==di.dataset.di),it=M.inc.splice(i,1)[0];save();render();toast('درآمد حذف شد',()=>{M.inc.push(it);save();render()})}
+ if(de){const M=mk(),i=M.exp.findIndex(x=>x.id==de.dataset.de),it=M.exp.splice(i,1)[0];save();render();toast(t('خرج حذف شد'),()=>{M.exp.push(it);save();render()})}
+ if(di){const M=mk(),i=M.inc.findIndex(x=>x.id==di.dataset.di),it=M.inc.splice(i,1)[0];save();render();toast(t('درآمد حذف شد'),()=>{M.inc.push(it);save();render()})}
 });
 $('pv').onclick=()=>{cur=cur.m==12?{y:cur.y+1,m:1}:{y:cur.y,m:cur.m+1};render()};
 $('nx').onclick=()=>{cur=prevOf(cur);render()};
@@ -223,33 +333,44 @@ $('q').oninput=render;
 $('pr').onclick=()=>window.print();
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='maash-backup.json';a.click()};
 $('im').onclick=()=>$('fl').click();
-$('fl').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.months)throw 0;if(confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟')){S=d;save();render();toast('بازیابی شد ✓')}}catch(x){toast('فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
+$('fl').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.months)throw 0;if(confirm(t('اطلاعات فعلی با پشتیبان جایگزین شود؟'))){S=d;save();render();toast(t('بازیابی شد ✓'))}}catch(x){toast(t('فایل پشتیبان معتبر نیست'))}};r.readAsText(f)};
 let editId=null,dp;
-const fillCats=()=>{$('ec').innerHTML=allC().map(c=>`<option value="${c[0]}">${c[2]} ${c[1]}</option>`).join('')+'<option value="__new">➕ دسته جدید…</option>'};
-$('ec').onchange=()=>{if($('ec').value!='__new')return;const n=(prompt('نام دسته جدید؟')||'').trim();if(!n){fillCats();return}const em=(prompt('یک ایموجی برای دسته (اختیاری)','📦')||'📦').trim();const id='c'+uid();(S.cats=S.cats||[]).push([id,n,em]);save();fillCats();$('ec').value=id;render()};
+const fillCats=()=>{$('ec').innerHTML=allC().map(c=>`<option value="${c[0]}">${c[2]} ${c[1]}</option>`).join('')+'<option value="__new">➕ '+t('دسته جدید…')+'</option>'};
+$('ec').onchange=()=>{if($('ec').value!='__new')return;const n=(prompt(t('نام دسته جدید؟'))||'').trim();if(!n){fillCats();return}const em=(prompt(t('یک ایموجی برای دسته (اختیاری)'),'📦')||'📦').trim();const id='c'+uid();(S.cats=S.cats||[]).push([id,n,em]);save();fillCats();$('ec').value=id;render()};
 function extra(){
  const f={},L={};Object.values(S.months).forEach(m=>m.exp.forEach(e=>{f[e.name]=(f[e.name]||0)+1;if(!L[e.name]||e.id>L[e.name].id)L[e.name]=e}));
  const tp=Object.keys(f).sort((a,b)=>f[b]-f[a]).slice(0,14).map(n=>[n,L[n].cat]);
- QUICK.forEach(c=>{if(tp.length<14&&!f[c[0]])tp.push(c)});
+ QUICK.forEach(c=>{const n=t(c[0]);if(tp.length<14&&!f[n])tp.push([n,c[1]])});
  $('chips').innerHTML=tp.map(c=>`<button type="button" class="chip" data-n="${esc(c[0])}" data-c="${c[1]}">${esc(c[0])}</button>`).join('');
  const a={};get().exp.forEach(e=>{const r=a[e.name]||(a[e.name]={p:0,n:0,q:0,u:e.unit});r.p+=e.price;r.n++;r.q+=e.qty});
  const t=Object.entries(a).sort((x,y)=>y[1].p-x[1].p).slice(0,10);
- $('top').innerHTML=t.length?t.map(([n,r])=>`<div class="it"><div class="nm">${esc(n)}<small>${fa(r.n)} بار خرید${r.q?' · '+fa(r.q)+' '+esc(r.u)+' · میانگین '+fa(r.p/r.q)+' هر '+esc(r.u):''}</small></div><span class="pr">${fa(r.p)}</span></div>`).join(''):'<div class="empty">هنوز داده‌ای نیست</div>';
+ $('top').innerHTML=t.length?t.map(([n,r])=>`<div class="it"><div class="nm">${esc(n)}<small>${fa(r.n)} ${t('بار خرید')}${r.q?' · '+fa(r.q)+' '+esc(t(r.u))+' · '+t('میانگین')+' '+fa(r.p/r.q)+' '+t('هر')+' '+esc(t(r.u)):''}</small></div><span class="pr">${fa(r.p)}</span></div>`).join(''):'<div class="empty">'+t('هنوز داده‌ای نیست')+'</div>';
  let c=cur;const rows=[];for(let i=0;i<6;i++){const m=get(c);rows.push([c.m,sum(m.inc,x=>x.amount),sum(m.exp,x=>x.price)]);c=prevOf(c)}
  const mx=Math.max(1,...rows.map(r=>Math.max(r[1],r[2])));
- $('hist').innerHTML=rows.reverse().map(r=>`<div class="cat"><span>${MN[r[0]-1]}</span><div class="tr"><i style="width:${r[2]/mx*100}%;background:${r[2]>r[1]?'var(--red)':'var(--g2)'}"></i></div><span>${fa(r[2])} از ${fa(r[1])}</span></div>`).join('');
+ $('hist').innerHTML=rows.reverse().map(r=>`<div class="cat"><span>${mn()[r[0]-1]}</span><div class="tr"><i style="width:${r[2]/mx*100}%;background:${r[2]>r[1]?'var(--red)':'var(--g2)'}"></i></div><span>${fa(r[2])} ${t('از')} ${fa(r[1])}</span></div>`).join('');
 }
-$('list').addEventListener('click',e=>{const n=e.target.closest('[data-ed]');if(!n)return;const x=get().exp.find(z=>z.id==n.dataset.ed);if(!x)return;editId=x.id;$('en').value=x.name;$('ec').value=x.cat;$('ep').value=fa(x.price);$('eq').value=x.qty||'';$('eu').value=x.unit;$('ed').value=x.day;$('eb').textContent='ذخیره تغییرات';$('ecx').hidden=false;$('fe').scrollIntoView({behavior:'smooth'})});
-const endEdit=()=>{editId=null;$('eb').textContent='ثبت خرج';$('ecx').hidden=true};
-$('ecx').onclick=()=>{$('fe').reset();$('ep').placeholder='قیمت کل (تومان)';endEdit();render()};
-$('csv').onclick=()=>{const r=[['سال','ماه','روز','کالا','دسته','مقدار','واحد','قیمت']];Object.keys(S.months).sort().forEach(k=>{const[y,m]=k.split('-');S.months[k].exp.forEach(e=>r.push([y,MN[m-1],e.day,e.name,cinfo(e.cat)[1],e.qty||'',e.qty?e.unit:'',e.price]))});
+$('list').addEventListener('click',e=>{const n=e.target.closest('[data-ed]');if(!n)return;const x=get().exp.find(z=>z.id==n.dataset.ed);if(!x)return;editId=x.id;$('en').value=x.name;$('ec').value=x.cat;$('ep').value=fa(x.price);$('eq').value=x.qty||'';$('eu').value=x.unit;$('ed').value=x.day;$('eb').textContent=t('ذخیره تغییرات');$('ecx').hidden=false;$('fe').scrollIntoView({behavior:'smooth'})});
+const endEdit=()=>{editId=null;$('eb').textContent=t('ثبت خرج');$('ecx').hidden=true};
+$('ecx').onclick=()=>{$('fe').reset();$('ep').placeholder=t('قیمت کل (تومان)');endEdit();render()};
+$('csv').onclick=()=>{const r=[['سال','ماه','روز','کالا','دسته','مقدار','واحد','قیمت'].map(x=>t(x))];Object.keys(S.months).sort().forEach(k=>{const[y,m]=k.split('-');S.months[k].exp.forEach(e=>r.push([y,mn()[m-1],e.day,e.name,cinfo(e.cat)[1],e.qty||'',e.qty?e.unit:'',e.price]))});
  const s='\ufeff'+r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download='maash.csv';a.click()};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('ic').hidden=false});
 $('ic').onclick=()=>dp&&dp.prompt();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-fillCats();render();
+function applyLang(){
+ const r=L=='en'?'ltr':'rtl';document.documentElement.lang=L=='en'?'en':'fa';document.documentElement.dir=r;document.title=t('دخل‌وخرج');
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(n.__o===undefined){if(n.parentNode.closest('script'))continue;n.__o=n.nodeValue}const k=n.__o.trim();if(k)n.nodeValue=n.__o.replace(k,()=>t(k))}
+ document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(e=>['placeholder','title','aria-label'].forEach(a=>{if(e.hasAttribute(a)){const k='_'+a;if(e[k]===undefined)e[k]=e.getAttribute(a);e.setAttribute(a,t(e[k]))}}));
+ $('lg').value=L;fillCats();$('cu').innerHTML=Object.keys(CUR).map(k=>`<option value="${k}">${CUR[k][li()]}</option>`).join('');$('cu').value=S.cur||'AFN';
+ $('it').value=t('معاش');$('nx').textContent=r=='rtl'?'›':'‹';$('pv').textContent=r=='rtl'?'‹':'›';
+ $('nx').setAttribute('aria-label',t('ماه قبل'));$('pv').setAttribute('aria-label',t('ماه بعد'));$('eb').textContent=t(editId?'ذخیره تغییرات':'ثبت خرج');
+}
+$('lg').onchange=()=>{L=$('lg').value;S.lang=L;if(!S.cs)S.cur=L=='fa'?'IRT':'AFN';save();applyLang();render()};
+$('cu').onchange=()=>{S.cur=$('cu').value;S.cs=1;save();applyLang();render()};
+L=S.lang||'prs';applyLang();render();
 </script>
 </body>
 </html>
