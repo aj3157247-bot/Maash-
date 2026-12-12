@@ -131,6 +131,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--g2);outlin
   </div>
   <p style="color:var(--mute);font-size:13px;margin:10px 0 0">اطلاعات فقط روی همین دستگاه و مرورگر ذخیره می‌شود. برای جابه‌جایی یا اطمینان، گاهی نسخه پشتیبان بگیرید.</p>
  </div>
+<p style="text-align:center;color:var(--mute);font-size:12px">نسخه ۴ · v4</p>
 </div>
 <div id="toast"></div>
 
@@ -357,7 +358,7 @@ $('csv').onclick=()=>{const r=[['سال','ماه','روز','کالا','دسته'
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download='maash.csv';a.click()};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('ic').hidden=false});
 $('ic').onclick=()=>dp&&dp.prompt();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function applyLang(){
  const r=L=='en'?'ltr':'rtl';document.documentElement.lang=L=='en'?'en':'fa';document.documentElement.dir=r;document.title=t('دخل‌وخرج');
